@@ -72,6 +72,7 @@ INDIVIDUAL_INTENTS = {
     "consulta_email_perfil",
     "consulta_horario_aulas_perfil",
     "consulta_sala_perfil",
+    "consulta_aula_hoje_perfil",
     "frequencia",
 }
 
@@ -203,6 +204,22 @@ def special_intent(message):
         )
     ):
         return "consulta_horario_aulas_perfil"
+    if any(
+        term in text
+        for term in (
+            "aula de hoje",
+            "horario da aula de hoje",
+            "horário da aula de hoje",
+            "que horas é a aula de hoje",
+            "qual a disciplina de hoje",
+            "o que tenho de aula hoje",
+            "qual aula tenho hoje",
+            "tem aula hoje",
+            "disciplina de hoje",
+            "que horas tenho aula hoje",
+        )
+    ):
+        return "consulta_aula_hoje_perfil"
     if ("sala" in text or "laboratorio" in text or "ambiente" in text) and any(
         term in text for term in ("hoje", "aula", "turma", "meu", "minha", "aluno")
     ):
@@ -318,6 +335,36 @@ def individual_answer(intent, selected):
         )
         return {
             "resposta": f"A grade noturna fictícia de {p['nome']} é: {agenda}. Esses horários são sintéticos e existem apenas para demonstração.",
+            "tipo": "perfil_sintetico",
+        }
+    if intent == "consulta_aula_hoje_perfil":
+        aulas = p.get("horario_aulas_sintetico")
+        if not aulas:
+            return {
+                "resposta": "Não há uma grade de aulas sintética cadastrada para este perfil de demonstração.",
+                "tipo": "perfil_sintetico",
+            }
+        from datetime import datetime
+
+        hoje = datetime.now().strftime("%A").lower()
+        dias_pt = {
+            "monday": "segunda-feira",
+            "tuesday": "terça-feira",
+            "wednesday": "quarta-feira",
+            "thursday": "quinta-feira",
+            "friday": "sexta-feira",
+            "saturday": "sábado",
+            "sunday": "domingo",
+        }
+        dia_hoje = dias_pt.get(hoje, hoje)
+        aula_hoje = next((a for a in aulas if a["dia"].lower() == dia_hoje), None)
+        if aula_hoje:
+            return {
+                "resposta": f"Hoje ({dia_hoje.capitalize()}) a aula do perfil fictício de {p['nome']} é {aula_hoje['disciplina']} das {aula_hoje['horario']}. Essa informação é sintética e existe apenas para demonstração.",
+                "tipo": "perfil_sintetico",
+            }
+        return {
+            "resposta": f"Hoje ({dia_hoje.capitalize()}) não há aulas cadastradas na grade sintética do perfil de {p['nome']}.",
             "tipo": "perfil_sintetico",
         }
     if intent == "consulta_sala_perfil":
@@ -579,6 +626,10 @@ INTENT_EXPLANATIONS = {
         "Grade de aulas fictícia",
         "A pergunta pede horários, disciplinas ou grade de aulas do perfil de demonstração.",
     ),
+    "consulta_aula_hoje_perfil": (
+        "Aula de hoje do perfil fictício",
+        "A pergunta pede a disciplina e o horário da aula de hoje com base no dia da semana.",
+    ),
     "consulta_sala_perfil": (
         "Sala fictícia do dia",
         "A pergunta pede a sala ou o laboratório associado ao perfil de demonstração para a consulta de hoje.",
@@ -765,6 +816,11 @@ def build_suggestions(message, intent):
                 "rotulo": "Condições especiais",
                 "pergunta": "Onde vejo as condições especiais da rematrícula?",
             },
+        ]
+    if intent == "consulta_aula_hoje_perfil":
+        return [
+            {"rotulo": "Ver grade completa", "pergunta": "Qual meu horário de aulas da semana?"},
+            {"rotulo": "Ver sala de hoje", "pergunta": "Qual minha sala hoje?"},
         ]
     return []
 
