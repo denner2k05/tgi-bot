@@ -570,6 +570,7 @@ def chat_response(message):
             "consulta_rgm_perfil",
             "consulta_email_perfil",
             "consulta_horario_aulas_perfil",
+            "consulta_aula_hoje_perfil",
             "consulta_sala_perfil",
             "frequencia",
         }
