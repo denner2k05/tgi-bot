@@ -1,0 +1,108 @@
+[project]
+name = "chatbot-tgi-ii"
+version = "0.1.0"
+description = "Protótipo acadêmico de chatbot para campus Anália Franco — Universidade Cruzeiro do Sul"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Seu Nome", email = "seu.email@exemplo.com"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Framework :: Flask",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "Flask==3.0.3",
+    "scikit-learn==1.5.2",
+    "joblib==1.4.2",
+    "gunicorn==23.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.3",
+    "pytest-cov==5.0.0",
+    "black==24.8.0",
+    "ruff==0.6.0",
+    "mypy==1.11.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/seu-usuario/tgi-bot"
+Repository = "https://github.com/seu-usuario/tgi-bot"
+Issues = "https://github.com/seu-usuario/tgi-bot/issues"
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: marca testes que demoram mais",
+    "integration: marca testes de integração",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.venv
+  | venv
+  | env
+  | \.git
+  | \.pytest_cache
+  | __pycache__
+  | models
+  | database
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["app.py", "nlp", "tests", "train.py", "evaluate.py"]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = ["E501"]  # line too long (black handles this)
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+exclude = [
+    "models/",
+    "database/",
+    ".venv/",
+    "venv/",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nlp*"]
+exclude = ["tests*", "docs*", "database*", "models*", "static*", "templates*"]

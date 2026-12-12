@@ -1,0 +1,54 @@
+# Ambiente e segredos
+.env
+.env.local
+.env.*.local
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Modelo treinado (grande, gerado por train.py)
+models/classifier.joblib
+
+# Logs de perguntas (dados de uso, não versionar)
+database/question_logs.jsonl
+
+# Testes e cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+.coverage.*
+tox/
+.nox/
+
+# Distribuição / build
+dist/
+build/
+*.egg-info/
+pip-wheel-metadata/
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Arquivos temporários
+*.tmp
+*.temp
